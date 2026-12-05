@@ -125,7 +125,7 @@ const ProductDetailsCard = ({ product }) => {
               Add to cart
             </Button>
             <Link href="/checkout">
-              <Button className="bg-green-800 text-xl md:pl-20 md:pr-20 pb-5 pt-5 xl:pl-35 xl:pr-35 xl:pb-7 xl:pt-7">
+              <Button className="bg-blue-700 text-xl md:pl-20 md:pr-20 pb-5 pt-5 xl:pl-35 xl:pr-35 xl:pb-7 xl:pt-7 hover:bg-blue-800">
                 Buy Now
               </Button>
             </Link>

@@ -242,7 +242,7 @@ export default function Navbar() {
         {/* Checkout Section */}
         <div className="shrink-0 border-t border-gray-200 dark:border-gray-700 p-5 bg-white dark:bg-gray-900">
           <Link href="/checkout" className="w-full">
-            <Button className="w-full bg-blue-700 hover:bg-green-800 text-white rounded-lg py-6 text-base font-semibold">
+            <Button className="w-full bg-blue-700 hover:bg-blue-800 text-white rounded-lg py-6 text-base font-semibold">
               Checkout
             </Button>
           </Link>

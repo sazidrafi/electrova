@@ -19,7 +19,6 @@ import Link from "next/link";
 import { authClient, signIn } from "../lib/auth-client";
 import { useRouter } from "next/navigation";
 
-
 const SignInPage = () => {
   const router = useRouter();
   const { refetch } = authClient.useSession();
@@ -104,7 +103,7 @@ const SignInPage = () => {
                   <Button
                     type="submit"
                     color="success"
-                    className="w-full bg-green-800"
+                    className="w-full bg-blue-700 hover:bg-blue-800"
                   >
                     Sign In
                   </Button>
