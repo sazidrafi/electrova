@@ -1,5 +1,4 @@
 "use client";
-import { FloppyDisk } from "@gravity-ui/icons";
 import {
   Button,
   Description,
@@ -9,10 +8,8 @@ import {
   Form,
   Input,
   Label,
-  TextArea,
   TextField,
 } from "@heroui/react";
-import { Check } from "@gravity-ui/icons";
 import { toast } from "@heroui/react";
 import { FaGoogle } from "react-icons/fa";
 import Link from "next/link";
@@ -25,9 +22,7 @@ const SignInPage = () => {
   const onSubmit = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-
     const { email, password } = Object.fromEntries(formData.entries());
-
     try {
       const { data, error } = await signIn.email({
         email,
@@ -39,7 +34,19 @@ const SignInPage = () => {
         });
         return;
       }
-      // console.log("Signin data:", data);
+      //* sending payload to token verification
+      const result = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/auth/signup`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email: email, password: password }),
+        },
+      );
+      const res = await result.json();
+      console.log("Backend Response ", res);
       await refetch();
       toast.success("Success!", {
         description: `Welcome Back`,
