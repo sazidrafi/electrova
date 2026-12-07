@@ -1,5 +1,5 @@
 "use client";
-import { FloppyDisk } from "@gravity-ui/icons";
+import { ComboBox, ListBox } from "@heroui/react";
 import {
   Button,
   Description,
@@ -19,7 +19,7 @@ import { signUp } from "../lib/auth-client";
 import { useRouter } from "next/navigation";
 
 const SignUpPage = () => {
-  const router = useRouter()
+  const router = useRouter();
   const onSubmit = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -44,7 +44,7 @@ const SignUpPage = () => {
       toast.success("Success!", {
         description: "Your account has been created successfully.",
       });
-      router.push("/")
+      router.push("/");
     } catch (error) {
       toast.danger("Something went wrong!", {
         description: error.message || "Please try again.",
@@ -96,6 +96,27 @@ const SignUpPage = () => {
                   <Input placeholder="you@example.com" />
                   <FieldError />
                 </TextField>
+
+                <ComboBox className="w-[256px]">
+                  <Label>User Role</Label>
+                  <ComboBox.InputGroup>
+                    <Input placeholder="Select Role..." />
+                    <ComboBox.Trigger />
+                  </ComboBox.InputGroup>
+                  <ComboBox.Popover>
+                    <ListBox>
+                      <ListBox.Item id="User" textValue="User">
+                        User
+                        <ListBox.ItemIndicator />
+                      </ListBox.Item>
+                      <ListBox.Item id="Admin" textValue="Admin">
+                        Admin
+                        <ListBox.ItemIndicator />
+                      </ListBox.Item>
+                    </ListBox>
+                  </ComboBox.Popover>
+                </ComboBox>
+
                 <TextField
                   isRequired
                   minLength={8}
@@ -133,7 +154,7 @@ const SignUpPage = () => {
                   <Button
                     type="submit"
                     color="success"
-                    className="w-full bg-green-800"
+                    className="w-full bg-blue-700 hover:bg-blue-800"
                   >
                     Sign Up
                   </Button>
