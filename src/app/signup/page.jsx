@@ -17,30 +17,56 @@ import { FaGoogle } from "react-icons/fa";
 import Link from "next/link";
 import { signUp } from "../lib/auth-client";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 const SignUpPage = () => {
+  const [role, setRole] = useState("");
   const router = useRouter();
   const onSubmit = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-
+    if (!role) {
+      toast.danger("Please select a user role");
+      return;
+    }
     const { name, email, password } = Object.fromEntries(formData.entries());
 
     try {
-      const { data, error } = await signUp.email({
-        email,
-        password,
-        name,
-      });
-      if (error) {
-        toast.danger("Signup Failed!", {
-          description: error.message,
-        });
-        return;
-      }
+      // const { data, error } = await signUp.email({
+      //   name,
+      //   email,
+      //   role,
+      //   password,
+      // });
+      // if (error) {
+      //   toast.danger("Signup Failed!", {
+      //     description: error.message,
+      //   });
+      //   return;
+      // }
+
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/auth/signup`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: name,
+            email: email,
+            role: role,
+            password: password,
+          }),
+        },
+      );
 
       // console.log("Signup data:", data);
 
+      //* age check koro user successfully create hoyeche ki na
+      if (!res.success) {
+        throw new Error(res.message || "Signup failed");
+      }
       toast.success("Success!", {
         description: "Your account has been created successfully.",
       });
@@ -97,7 +123,7 @@ const SignUpPage = () => {
                   <FieldError />
                 </TextField>
 
-                <ComboBox className="w-[256px]">
+                <ComboBox className="w-[256px]" value={role} onChange={setRole}>
                   <Label>User Role</Label>
                   <ComboBox.InputGroup>
                     <Input placeholder="Select Role..." />
