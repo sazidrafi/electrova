@@ -61,11 +61,12 @@ const SignUpPage = () => {
         },
       );
 
-      // console.log("Signup data:", data);
+      // console.log("Signup data:", await res.json());
+      const data = await res.json();
 
       //* age check koro user successfully create hoyeche ki na
-      if (!res.success) {
-        throw new Error(res.message || "Signup failed");
+      if (!data.success) {
+        throw new Error(data.message || "Signup failed");
       }
       toast.success("Success!", {
         description: "Your account has been created successfully.",
