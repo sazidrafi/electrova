@@ -32,19 +32,6 @@ const SignUpPage = () => {
     const { name, email, password } = Object.fromEntries(formData.entries());
 
     try {
-      // const { data, error } = await signUp.email({
-      //   name,
-      //   email,
-      //   role,
-      //   password,
-      // });
-      // if (error) {
-      //   toast.danger("Signup Failed!", {
-      //     description: error.message,
-      //   });
-      //   return;
-      // }
-
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/auth/signup`,
         {
@@ -60,7 +47,6 @@ const SignUpPage = () => {
           }),
         },
       );
-
       // console.log("Signup data:", await res.json());
       const data = await res.json();
 
@@ -71,7 +57,7 @@ const SignUpPage = () => {
       toast.success("Success!", {
         description: "Your account has been created successfully.",
       });
-      router.push("/");
+      router.push("/signin");
     } catch (error) {
       toast.danger("Something went wrong!", {
         description: error.message || "Please try again.",
