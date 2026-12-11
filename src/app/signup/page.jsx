@@ -1,5 +1,4 @@
 "use client";
-import { ComboBox, ListBox } from "@heroui/react";
 import {
   Button,
   Description,
@@ -15,20 +14,14 @@ import {
 import { toast } from "@heroui/react";
 import { FaGoogle } from "react-icons/fa";
 import Link from "next/link";
-import { signUp } from "../lib/auth-client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 const SignUpPage = () => {
-  const [role, setRole] = useState("");
   const router = useRouter();
   const onSubmit = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    if (!role) {
-      toast.danger("Please select a user role");
-      return;
-    }
     const { name, email, password } = Object.fromEntries(formData.entries());
 
     try {
@@ -42,7 +35,6 @@ const SignUpPage = () => {
           body: JSON.stringify({
             name: name,
             email: email,
-            role: role,
             password: password,
           }),
         },
@@ -109,26 +101,6 @@ const SignUpPage = () => {
                   <Input placeholder="you@example.com" />
                   <FieldError />
                 </TextField>
-
-                <ComboBox className="w-[256px]" value={role} onChange={setRole}>
-                  <Label>User Role</Label>
-                  <ComboBox.InputGroup>
-                    <Input placeholder="Select Role..." />
-                    <ComboBox.Trigger />
-                  </ComboBox.InputGroup>
-                  <ComboBox.Popover>
-                    <ListBox>
-                      <ListBox.Item id="User" textValue="User">
-                        User
-                        <ListBox.ItemIndicator />
-                      </ListBox.Item>
-                      <ListBox.Item id="Admin" textValue="Admin">
-                        Admin
-                        <ListBox.ItemIndicator />
-                      </ListBox.Item>
-                    </ListBox>
-                  </ComboBox.Popover>
-                </ComboBox>
 
                 <TextField
                   isRequired
