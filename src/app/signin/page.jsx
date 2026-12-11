@@ -13,48 +13,42 @@ import {
 import { toast } from "@heroui/react";
 import { FaGoogle } from "react-icons/fa";
 import Link from "next/link";
-import { authClient, signIn } from "../lib/auth-client";
+import { authClient } from "../lib/auth-client";
 import { useRouter } from "next/navigation";
 
 const SignInPage = () => {
   const router = useRouter();
-  const { refetch } = authClient.useSession();
+  // const { refetch } = authClient.useSession();
   const onSubmit = async (e) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const { email, password } = Object.fromEntries(formData.entries());
     try {
-      const { data, error } = await signIn.email({
-        email,
-        password,
-      });
-      if (error) {
-        toast.danger("Signin Failed!", {
-          description: error.message,
-        });
-        return;
-      }
-      //* sending payload to token verification
       const result = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/auth/signup`,
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/auth/login`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ email: email, password: password }),
+          body: JSON.stringify({ email, password }),
         },
       );
       const res = await result.json();
-      console.log("Backend Response ", res);
-      await refetch();
-      toast.success("Success!", {
-        description: `Welcome Back`,
+
+      if (!res.success) {
+        toast.danger("Signin Failed!", { description: res.message });
+        return;
+      }
+const token = res.data.token
+      //await refetch();
+      toast.success("Welcome Back", {
+        description: res.message,
       });
       router.replace("/");
     } catch (error) {
       toast.danger("Something went wrong!", {
-        description: error.message || "Please try again.",
+        description: "Could not reach the server. Please try again.",
       });
     }
   };
