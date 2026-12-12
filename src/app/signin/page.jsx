@@ -15,6 +15,7 @@ import { FaGoogle } from "react-icons/fa";
 import Link from "next/link";
 import { authClient } from "../lib/auth-client";
 import { useRouter } from "next/navigation";
+import { saveAuth } from "../lib/auth-storage";
 
 const SignInPage = () => {
   const router = useRouter();
@@ -40,8 +41,9 @@ const SignInPage = () => {
         toast.danger("Signin Failed!", { description: res.message });
         return;
       }
-const token = res.data.token
-      //await refetch();
+      const token = res.data.token;
+      const user = res.data.user;
+      saveAuth(token, user);
       toast.success("Welcome Back", {
         description: res.message,
       });

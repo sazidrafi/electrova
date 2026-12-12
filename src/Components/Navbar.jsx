@@ -4,19 +4,24 @@ import { Link, Button, Spinner, Dropdown } from "@heroui/react";
 import logo from "../../public/images/Logo.png";
 import Image from "next/image";
 import { Magnifier, Person, ShoppingCart } from "@gravity-ui/icons";
-import { ThemeSwitch } from "./ThemeSwitch";
-import { authClient } from "@/app/lib/auth-client";
+import dynamic from "next/dynamic";
 import CartItems from "./CartItems";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/app/lib/use-auth";
+import { clearAuth } from "@/app/lib/auth-storage";
+
+const ThemeSwitch = dynamic(
+  () => import("./ThemeSwitch").then((mod) => mod.ThemeSwitch),
+  { ssr: false },
+);
 
 export default function Navbar() {
   const [cart, setCart] = useState([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-  const { data, isPending, error, refetch } = authClient.useSession();
-  // console.log("Session data ", data?.user?.id);
-  const userId = data?.user?.id;
+  const { user, isPending } = useAuth();
+  const userId = user?._id;
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const handleCart = () => {
@@ -35,7 +40,6 @@ export default function Navbar() {
 
         const data = await res.json();
         setCart(data);
-        // console.log(cart);
       } catch (error) {
         console.error(error);
       } finally {
@@ -46,22 +50,13 @@ export default function Navbar() {
     fetchCart();
   }, [isCartOpen]);
 
-  if (loading) {
-    return <p className="p-5">Loading cart...</p>;
-  }
-
-  const handleLogOut = async () => {
-    if (!data?.user) {
+  const handleLogOut = () => {
+    if (!user) {
       router.push("/signin");
-    } else if (data?.user) {
-      await authClient.signOut({
-        fetchOptions: {
-          onSuccess: () => {
-            router.push("/signin"); // redirect to login page
-          },
-        },
-      });
+      return;
     }
+    clearAuth();
+    router.replace("/signin");
   };
 
   return (
@@ -133,8 +128,8 @@ export default function Navbar() {
                 <Button aria-label="Menu" variant="secondary">
                   {isPending ? (
                     <Spinner size="sm" color="current" />
-                  ) : data?.user ? (
-                    <p>Hi, {data.user.name.slice(0, 3)}</p>
+                  ) : user ? (
+                    <p>Hi, {user.name.slice(0, 3)}</p>
                   ) : (
                     <Person />
                   )}
@@ -162,13 +157,24 @@ export default function Navbar() {
                       My orders
                     </Dropdown.Item>
 
-                    <Dropdown.Item
-                      id={data?.user ? "logout" : "signin"}
-                      textValue={data?.user ? "Log out" : "Sign In"}
-                      variant={data?.user ? "danger" : "default"}
-                    >
-                      {data?.user ? "Log out" : "Sign In"}
-                    </Dropdown.Item>
+                    {user ? (
+                      <Dropdown.Item
+                        key="logout"
+                        id="logout"
+                        textValue="Log out"
+                        variant="danger"
+                      >
+                        Log out
+                      </Dropdown.Item>
+                    ) : (
+                      <Dropdown.Item
+                        key="signin"
+                        id="signin"
+                        textValue="Sign In"
+                      >
+                        Sign In
+                      </Dropdown.Item>
+                    )}
                   </Dropdown.Menu>
                 </Dropdown.Popover>
               </Dropdown>
@@ -204,9 +210,8 @@ export default function Navbar() {
             className="fixed inset-0 z-50 bg-black/50"
           />
         )}
-
-        {/* Cart Sidebar */}
       </nav>
+      {/* Cart Sidebar */}
       <aside
         className={`fixed right-0 top-0 z-50 h-dvh
   w-full sm:w-100 md:w-150
@@ -230,7 +235,9 @@ export default function Navbar() {
 
         {/* Cart Content */}
         <div className="flex-1 overflow-y-auto p-5">
-          {cart && isCartOpen ? (
+          {loading ? (
+            <p className="text-gray-600 dark:text-gray-300">Loading cart...</p>
+          ) : cart && isCartOpen ? (
             <CartItems cart={cart} userid={userId} />
           ) : (
             <p className="text-gray-600 dark:text-gray-300">
