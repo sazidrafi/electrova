@@ -6,7 +6,7 @@ const ProductDetailsPage = async ({ params }) => {
   // console.log(id);
 
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_SERVER_URL}/products/${id}`,
+    `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/products/${id}`,
   );
   const data = await res.json();
   const product = data[0];

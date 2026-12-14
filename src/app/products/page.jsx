@@ -1,20 +1,29 @@
-
 import ProductsClient from "@/Components/ProductsClient";
+
 const ProductsPage = async () => {
   const url = process.env.NEXT_PUBLIC_SERVER_URL;
-  //* fetch all categories
-  const categoryUrl = await fetch(`${url}/categories`);
-  const categories = await categoryUrl.json();
-  // console.log("Categories ", categories);
-  //* fetch all products
-  const res = await fetch(`${url}/products`);
-  const products = await res.json();
+
+  let categories = [];
+  let products = [];
+
+  try {
+    //* fetch all categories
+    const categoryRes = await fetch(`${url}/categories`);
+    if (!categoryRes.ok) throw new Error("Failed to fetch categories");
+    categories = await categoryRes.json();
+
+    //* fetch all products
+    const productRes = await fetch(`${url}/api/v1/products`);
+    products = await productRes.json();
+    if (!products.success) throw new Error("Failed to fetch products");
+  } catch (error) {
+    console.log(error?.message);
+  }
 
   return (
     <div>
-      <ProductsClient categories={categories} products={products} />
+      <ProductsClient categories={categories} products={products.data} />
     </div>
-   
   );
 };
 
