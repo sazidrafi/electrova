@@ -13,7 +13,7 @@ const ProductDetailsCard = ({ product }) => {
   }
   const handleAddToCart = async () => {
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_URL}/products/cart`,
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/products/cart`,
       {
         method: "POST",
         headers: {

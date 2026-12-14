@@ -1,11 +1,10 @@
 "use client";
 import { Button } from "@heroui/react";
 import ProductCard from "@/Components/ProductCard";
-import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 //changed from here
 const ProductsClient = ({ categories, products }) => {
-   const router = useRouter();
+  const router = useRouter();
   const searchParams = useSearchParams();
 
   const selectedCategory = searchParams.get("category") || "All";
@@ -26,6 +25,7 @@ const ProductsClient = ({ categories, products }) => {
     selectedCategory === "All"
       ? products
       : products.filter((item) => item.categoryId === selectedCategory);
+  console.log("Type of filteredProducts ", typeof filteredProducts);
   return (
     <div className="container mx-auto mt-10 mb-10">
       {/* Categories */}
