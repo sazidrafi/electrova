@@ -2,10 +2,12 @@
 
 import { Button, Input, Table } from "@heroui/react";
 import { useEffect, useState } from "react";
-import { authClient } from "../lib/auth-client";
 import CheckoutForm from "@/Components/CheckoutForm";
+import { getUser } from "../lib/auth-storage";
 
 const CartPage = () => {
+  const [user, setUser] = useState(null);
+  const [isUserLoading, setIsUserLoading] = useState(true);
   const [cart, setCart] = useState([]);
   const [updatingId, setUpdatingId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -15,11 +17,19 @@ const CartPage = () => {
   const [isVerifying, setIsVerifying] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
 
-  const { data, isPending } = authClient.useSession();
-  const userid = data?.user?.id;
+  const userid = user?._id;
 
   useEffect(() => {
-    if (isPending || !userid) return;
+    const storedUser = getUser();
+    const setuser = () => {
+      setUser(storedUser && storedUser !== "null" ? storedUser : null);
+      setIsUserLoading(false);
+    };
+    setuser();
+  }, []);
+
+  useEffect(() => {
+    if (!userid) return;
 
     let ignore = false;
 
@@ -28,29 +38,26 @@ const CartPage = () => {
         setLoading(true);
 
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/cart/${userid}`,
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/cart/${userid}`,
         );
+        const result = await res.json();
 
-        if (!res.ok) {
-          throw new Error("Failed to fetch cart");
+        if (!res.ok || !result.success) {
+          throw new Error(result.message || "Failed to fetch cart");
         }
 
-        const result = await res.json();
-        const cartData = Array.isArray(result) ? result : result.cart;
+        const cartData = Array.isArray(result.data)
+          ? result.data
+          : result.data?.cart;
 
         if (!ignore) {
           setCart(Array.isArray(cartData) ? cartData : []);
         }
       } catch (error) {
         console.error("Error fetching cart:", error);
-
-        if (!ignore) {
-          setCart([]);
-        }
+        if (!ignore) setCart([]);
       } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
+        if (!ignore) setLoading(false);
       }
     };
 
@@ -59,14 +66,14 @@ const CartPage = () => {
     return () => {
       ignore = true;
     };
-  }, [userid, isPending]);
+  }, [userid]);
 
   const handleQuantityChange = async (item, action) => {
     try {
       setUpdatingId(item._id);
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/cart/${userid}/${item._id}`,
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/cart/${userid}/${item._id}`,
         {
           method: "PATCH",
           headers: {
@@ -75,18 +82,16 @@ const CartPage = () => {
           body: JSON.stringify({ action }),
         },
       );
-
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.message || "Failed to update quantity");
-      }
-
       const result = await res.json();
+
+      if (!res.ok || !result.success) {
+        throw new Error(result.message || "Failed to update quantity");
+      }
 
       setCart((prev) =>
         prev.map((cartItem) =>
           cartItem._id === item._id
-            ? { ...cartItem, quantity: result.quantity }
+            ? { ...cartItem, quantity: result.data.quantity }
             : cartItem,
         ),
       );
@@ -96,26 +101,6 @@ const CartPage = () => {
       setUpdatingId(null);
     }
   };
-  const subtotal = cart.reduce(
-    (total, item) => total + Number(item.productPrice) * Number(item.quantity),
-    0,
-  );
-
-  if (isPending || (userid && loading)) {
-    return <p className="py-10 text-center">Loading cart...</p>;
-  }
-
-  if (!userid) {
-    return (
-      <p className="py-10 text-center text-gray-500">
-        Please log in to view your cart.
-      </p>
-    );
-  }
-
-  const discount = appliedCoupon ? (subtotal * appliedCoupon) / 100 : 0;
-
-  const total = subtotal - discount;
 
   const handleApplyCoupon = async () => {
     if (!coupon.trim()) {
@@ -130,12 +115,11 @@ const CartPage = () => {
       setCouponMessage("");
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/coupons/verify/${coupon}`,
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/coupons/verify/${encodeURIComponent(coupon.trim())}`,
       );
       const data = await res.json();
 
       if (!res.ok) {
-        setAppliedCoupon(null);
         setCouponMessage(data.message);
         return;
       }
@@ -144,12 +128,30 @@ const CartPage = () => {
       setCouponMessage(data.message);
     } catch (error) {
       console.error("Coupon verification error:", error);
-      setAppliedCoupon(null);
       setCouponMessage("Something went wrong");
     } finally {
       setIsVerifying(false);
     }
   };
+
+  const subtotal = cart.reduce(
+    (total, item) => total + Number(item.productPrice) * Number(item.quantity),
+    0,
+  );
+  const discount = appliedCoupon ? (subtotal * appliedCoupon) / 100 : 0;
+  const total = subtotal - discount;
+
+  if (isUserLoading || (userid && loading)) {
+    return <p className="py-10 text-center">Loading cart...</p>;
+  }
+
+  if (!userid) {
+    return (
+      <p className="py-10 text-center text-gray-500">
+        Please log in to view your cart.
+      </p>
+    );
+  }
 
   return (
     <div className="container mx-auto mt-6 sm:mt-10 mb-10 px-4 sm:px-6 lg:px-8 min-h-120">
@@ -160,7 +162,6 @@ const CartPage = () => {
             <h1 className="text-2xl sm:text-3xl font-semibold">
               Your <span className="text-blue-800">Cart</span>
             </h1>
-
             <h2 className="text-lg sm:text-2xl text-gray-400">{cart.length}</h2>
           </div>
 
@@ -187,15 +188,12 @@ const CartPage = () => {
                       >
                         <Table.Header>
                           <Table.Column isRowHeader>Product</Table.Column>
-
                           <Table.Column>
                             <div className="text-right">Price</div>
                           </Table.Column>
-
                           <Table.Column>
                             <div className="text-center">Quantity</div>
                           </Table.Column>
-
                           <Table.Column>
                             <div className="text-right">Subtotal</div>
                           </Table.Column>
@@ -244,6 +242,7 @@ const CartPage = () => {
                                   </button>
                                 </div>
                               </Table.Cell>
+
                               <Table.Cell>
                                 <div className="text-right">
                                   ৳
@@ -277,76 +276,71 @@ const CartPage = () => {
                     </div>
                   </div>
                 </div>
-                </div>
+              </div>
 
               <CheckoutForm
-      userId={userid}
-      user={data?.user}
-      cart={cart}
-      total={total}
-      discount={discount}
-      subtotal={subtotal}
-      couponCode={appliedCoupon ? coupon.trim() : null}
-      onSuccess={() => {
-        setCart([]);
-        setOrderPlaced(true);
-      }}
-    />
+                userId={userid}
+                user={user}
+                cart={cart}
+                total={total}
+                discount={discount}
+                subtotal={subtotal}
+                couponCode={appliedCoupon ? coupon.trim() : null}
+                onSuccess={() => {
+                  setCart([]);
+                  setOrderPlaced(true);
+                }}
+              />
             </>
           )}
         </div>
 
+        {/* Coupon Section */}
         <div className="w-full lg:w-90 shrink-0">
           <div className="bg-white dark:bg-gray-800 p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-white">
-                Apply Coupon
-              </h1>
+            <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-white">
+              Apply Coupon
+            </h1>
 
-              <div className="border-b-2 border-gray-200 dark:border-gray-700 mt-3 mb-5" />
-            </div>
+            <div className="border-b-2 border-gray-200 dark:border-gray-700 mt-3 mb-5" />
 
-            <div>
-              <p className="text-base sm:text-lg font-medium text-gray-800 dark:text-gray-200 mb-3">
-                Have any coupon or gift voucher?
-              </p>
+            <p className="text-base sm:text-lg font-medium text-gray-800 dark:text-gray-200 mb-3">
+              Have any coupon or gift voucher?
+            </p>
 
-              <div className="w-full space-y-3">
-                <Input
-                  value={coupon}
-                  onChange={(e) => {
-                    setCoupon(e.target.value);
-                    setAppliedCoupon(null);
-                    setCouponMessage("");
-                  }}
-                  fullWidth
-                  placeholder="Enter Coupon"
-                />
+            <div className="w-full space-y-3">
+              <Input
+                value={coupon}
+                onChange={(e) => {
+                  setCoupon(e.target.value);
+                  setAppliedCoupon(null);
+                  setCouponMessage("");
+                }}
+                fullWidth
+                placeholder="Enter Coupon"
+              />
 
-                <Button
-                  onPress={handleApplyCoupon}
-                  isDisabled={isVerifying}
-                  className="bg-blue-700 hover:bg-blue-800 text-white w-full rounded-lg"
+              <Button
+                onPress={handleApplyCoupon}
+                isDisabled={isVerifying}
+                className="bg-blue-700 hover:bg-blue-800 text-white w-full rounded-lg"
+              >
+                {isVerifying ? "Verifying..." : "Apply"}
+              </Button>
+
+              {couponMessage && (
+                <p
+                  className={`text-sm ${
+                    appliedCoupon ? "text-green-600" : "text-red-500"
+                  }`}
                 >
-                  {isVerifying ? "Verifying..." : "Apply"}
-                </Button>
-
-                {couponMessage && (
-                  <p
-                    className={`text-sm ${
-                      appliedCoupon ? "text-green-600" : "text-red-500"
-                    }`}
-                  >
-                    {couponMessage}
-                  </p>
-                )}
-              </div>
+                  {couponMessage}
+                </p>
+              )}
             </div>
           </div>
         </div>
       </div>
-
-      {/* User information section */}
     </div>
   );
 };
