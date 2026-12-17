@@ -32,14 +32,12 @@ export default function Navbar() {
   useEffect(() => {
     const fetchCart = async () => {
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/cart`);
-
-        if (!res.ok) {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/cart`);
+        const data = await res.json();
+        if (!data.success) {
           throw new Error("Failed to fetch cart");
         }
-
-        const data = await res.json();
-        setCart(data);
+        setCart(data.data);
       } catch (error) {
         console.error(error);
       } finally {
