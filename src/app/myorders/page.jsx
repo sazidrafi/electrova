@@ -3,7 +3,7 @@
 import { Chip, Table } from "@heroui/react";
 import { Box, CircleFill } from "@gravity-ui/icons";
 import { useEffect, useState } from "react";
-import { authClient } from "../lib/auth-client";
+import { getUser } from "../lib/auth-storage";
 
 const statusColors = {
   pending: "warning",
@@ -14,41 +14,45 @@ const statusColors = {
 
 const MyOrdersPage = () => {
   const [orders, setOrders] = useState([]);
+  const [isUserLoading, setIsUserLoading] = useState(true);
   const [loading, setLoading] = useState(true);
-
-  const { data, isPending } = authClient.useSession();
-  const userid = data?.user?.id;
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
-    if (isPending || !userid) return;
+    const storedUser = getUser();
+    const setuser = () => {
+      const validUser = storedUser && storedUser !== "null" ? storedUser : null;
+      setUser(validUser);
+      setIsUserLoading(false);
+      if (!validUser) setLoading(false); // user na thakle loading bondho
+    };
+    setuser();
+  }, []);
+
+  const userid = user?._id;
+
+  useEffect(() => {
+    if (!userid) return;
 
     let ignore = false;
 
     const fetchOrders = async () => {
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/orders/${userid}`,
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/orders/${userid}`,
         );
-
-        if (!res.ok) {
-          throw new Error("Failed to fetch orders");
-        }
-
         const result = await res.json();
-
+        if (!result.success) {
+          throw new Error(result.message || "Failed to fetch orders");
+        }
         if (!ignore) {
-          setOrders(Array.isArray(result.orders) ? result.orders : []);
+          setOrders(Array.isArray(result.data) ? result.data : []);
         }
       } catch (error) {
         console.error("Error fetching orders:", error);
-
-        if (!ignore) {
-          setOrders([]);
-        }
+        if (!ignore) setOrders([]);
       } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
+        if (!ignore) setLoading(false);
       }
     };
 
@@ -57,9 +61,9 @@ const MyOrdersPage = () => {
     return () => {
       ignore = true;
     };
-  }, [userid, isPending]);
+  }, [userid]);
 
-  if (isPending || (userid && loading)) {
+  if (isUserLoading || loading) {
     return <p className="py-10 text-center">Loading orders...</p>;
   }
 

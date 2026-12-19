@@ -115,7 +115,7 @@ const CartPage = () => {
       setCouponMessage("");
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/coupons/verify/${encodeURIComponent(coupon.trim())}`,
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/coupons/verify/${encodeURIComponent(coupon.trim())}`,
       );
       const data = await res.json();
 
