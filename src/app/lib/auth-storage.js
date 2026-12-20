@@ -2,17 +2,18 @@ const TOKEN_KEY = "token";
 const USER_KEY = "user";
 
 // same tab e navbar ke janano, browser nijer tab e eta fire kore na
-const notify = () => window.dispatchEvent(new Event("storage"));
+// const notify = () => window.dispatchEvent(new Event("storage"));
 
 export const saveAuth = (token, user) => {
   localStorage.setItem(TOKEN_KEY, token);
   localStorage.setItem(USER_KEY, JSON.stringify(user));
-  notify();
+  console.log("Token saved successfully ", token);
+  // notify();
 };
 
 export const getToken = () => {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem(TOKEN_KEY);
+  const sendToken = localStorage.getItem(TOKEN_KEY);
+  return sendToken;
 };
 
 export const getUser = () => {
@@ -27,5 +28,5 @@ export const getUser = () => {
 export const clearAuth = () => {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
-  notify();
+  // notify();
 };
