@@ -1,15 +1,16 @@
 "use client";
 import { authClient } from "@/app/lib/auth-client";
+import { useAuth } from "@/app/lib/use-auth";
 import { CircleDollar, StarFill } from "@gravity-ui/icons";
 import { Button, Chip, toast } from "@heroui/react";
 import Image from "next/image";
 import Link from "next/link";
 
 const ProductDetailsCard = ({ product }) => {
-  const { data, isPending, error, refetch } = authClient?.useSession();
+  const { user, isPending } = useAuth();
   let userId;
   {
-    data?.user?.id ? (userId = data?.user?.id) : "";
+    user?._id ? (userId = user?._id) : "";
   }
   const handleAddToCart = async () => {
     const res = await fetch(
@@ -29,29 +30,21 @@ const ProductDetailsCard = ({ product }) => {
       },
     );
     toast.success("Item added to cart");
-    // const data = await res.json();
-    // console.log(data);
   };
 
   const {
     _id,
     title,
-    slug,
     description,
     ratings,
     currentPrice,
     discountedPrice,
-    brandId,
     color,
-    isFeatured,
     specs: { connectivity, noiseCancellation, batteryLife, waterResistance },
     inStock,
     stockCount,
-    categoryId,
     images,
     status,
-    createdAt,
-    updatedAt,
     warrantyMonth,
   } = product;
   return (
@@ -125,7 +118,7 @@ const ProductDetailsCard = ({ product }) => {
               Add to cart
             </Button>
             <Link href="/checkout">
-              <Button className="bg-blue-700 text-xl md:pl-20 md:pr-20 pb-5 pt-5 xl:pl-35 xl:pr-35 xl:pb-7 xl:pt-7 hover:bg-blue-800">
+              <Button onClick={handleAddToCart} className="bg-blue-700 text-xl md:pl-20 md:pr-20 pb-5 pt-5 xl:pl-35 xl:pr-35 xl:pb-7 xl:pt-7 hover:bg-blue-800">
                 Buy Now
               </Button>
             </Link>
