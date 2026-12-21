@@ -25,7 +25,6 @@ const ProductsClient = ({ categories, products }) => {
     selectedCategory === "All"
       ? products
       : products.filter((item) => item.categoryId === selectedCategory);
-  console.log("Type of filteredProducts ", typeof filteredProducts);
   return (
     <div className="container mx-auto mt-10 mb-10">
       {/* Categories */}

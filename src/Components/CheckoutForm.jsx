@@ -1,5 +1,6 @@
 "use client";
 
+import { getToken } from "@/app/lib/auth-storage";
 import {
   Button,
   Description,
@@ -18,7 +19,6 @@ import { useState } from "react";
 const CheckoutForm = ({
   userId,
   user,
-  cart,
   total,
   couponCode,
   onSuccess,
@@ -46,30 +46,32 @@ const CheckoutForm = ({
     const paymentMethod = formData.get("paymentMethod");
 
     try {
+      const token = getToken();
       setIsPlacing(true);
-      const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/orders`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId,
-          customer,
-          paymentMethod,
-          couponCode: couponCode || null,
-          subtotal,
-          discount,
-          total,
-          //   items: cart.map((item) => ({
-          //     productId: item.productId,
-          //     productName: item.productName,
-          //     productPrice: Number(item.productPrice),
-          //     quantity: Number(item.quantity),
-          //   })),
-        }),
-      });
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/orders`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `${token}`,
+          },
+
+          body: JSON.stringify({
+            userId,
+            customer,
+            paymentMethod,
+            couponCode: couponCode || null,
+            subtotal,
+            discount,
+            total,
+          }),
+        },
+      );
 
       const result = await res.json();
 
-      if (!res.ok) {
+      if (!result.success) {
         throw new Error(result.message || "Failed to place order");
       }
 
