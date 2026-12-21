@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Avatar, Button, Card, Chip, Skeleton, toast } from "@heroui/react";
 import OrdersTable from "./../../Components/OrdersTable";
-import { getUser } from "../lib/auth-storage";
+import { getToken, getUser } from "../lib/auth-storage";
 
 const DashboardPage = () => {
   const [user, setUser] = useState(null);
@@ -28,8 +28,15 @@ const DashboardPage = () => {
   // get the orders of that user (returns true if it worked)
   const fetchOrders = async (id) => {
     try {
+      const token = getToken();
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/orders/${id}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `${token}`,
+          },
+        },
       );
       const result = await res.json();
 

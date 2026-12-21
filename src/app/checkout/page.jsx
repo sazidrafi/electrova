@@ -3,7 +3,7 @@
 import { Button, Input, Table } from "@heroui/react";
 import { useEffect, useState } from "react";
 import CheckoutForm from "@/Components/CheckoutForm";
-import { getUser } from "../lib/auth-storage";
+import { getToken, getUser } from "../lib/auth-storage";
 
 const CartPage = () => {
   const [user, setUser] = useState(null);
@@ -35,10 +35,17 @@ const CartPage = () => {
 
     const fetchCart = async () => {
       try {
+        const token = getToken();
         setLoading(true);
 
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/cart/${userid}`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `${token}`,
+            },
+          },
         );
         const result = await res.json();
 
@@ -70,6 +77,7 @@ const CartPage = () => {
 
   const handleQuantityChange = async (item, action) => {
     try {
+      const token = getToken();
       setUpdatingId(item._id);
 
       const res = await fetch(
@@ -78,6 +86,7 @@ const CartPage = () => {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `${token}`,
           },
           body: JSON.stringify({ action }),
         },
@@ -110,16 +119,23 @@ const CartPage = () => {
     }
 
     try {
+      const token = getToken();
       setIsVerifying(true);
       setAppliedCoupon(null);
       setCouponMessage("");
 
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/coupons/verify/${encodeURIComponent(coupon.trim())}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `${token}`,
+          },
+        },
       );
       const data = await res.json();
 
-      if (!res.ok) {
+      if (!data.success) {
         setCouponMessage(data.message);
         return;
       }

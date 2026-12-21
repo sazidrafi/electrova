@@ -3,7 +3,7 @@
 import { Chip, Table } from "@heroui/react";
 import { Box, CircleFill } from "@gravity-ui/icons";
 import { useEffect, useState } from "react";
-import { getUser } from "../lib/auth-storage";
+import { getToken, getUser } from "../lib/auth-storage";
 
 const statusColors = {
   pending: "warning",
@@ -38,8 +38,15 @@ const MyOrdersPage = () => {
 
     const fetchOrders = async () => {
       try {
+        const token = getToken();
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/orders/${userid}`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `${token}`,
+            },
+          },
         );
         const result = await res.json();
         if (!result.success) {

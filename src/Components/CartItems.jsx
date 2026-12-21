@@ -1,56 +1,63 @@
 import { useState, useEffect } from "react";
 import { Table } from "@heroui/react";
-const CartItems = ({ userid }) => {
+import { getToken } from "@/app/lib/auth-storage";
+const CartItems = ({ userid, cart }) => {
   const [cartItem, setCartItem] = useState([]);
   const [updatingId, setUpdatingId] = useState(null);
 
   useEffect(() => {
     const fetchCart = async () => {
+      const token = getToken();
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SERVER_URL}/cart/${userid}`,
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/cart/${userid}`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `${token}`,
+            },
+          },
         );
-
-        if (!res.ok) {
+        const cartItems = await res.json();
+        setCartItem(cartItems.data);
+        if (!cartItems.success) {
           throw new Error("Failed to fetch cart");
         }
-
-        const cartItems = await res.json();
-        setCartItem(cartItems);
       } catch (error) {
         console.error(error);
       }
     };
-
     if (userid) {
       fetchCart();
     }
-  }, [userid]);
+  }, [cart, userid]);
 
   const handleQuantityChange = async (item, action) => {
     try {
       setUpdatingId(item._id);
-
+      const token = getToken();
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/cart/${userid}/${item._id}`,
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/cart/${userid}/${item._id}`,
         {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `${token}`,
           },
           body: JSON.stringify({ action }),
         },
       );
-
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.message || "Failed to update quantity");
-      }
       const data = await res.json();
+
+      if (!data.success) {
+        throw new Error(data.message || "Failed to update quantity");
+      }
 
       setCartItem((prev) =>
         prev.map((cart) =>
-          cart._id === item._id ? { ...cart, quantity: data.quantity } : cart,
+          cart._id === item._id
+            ? { ...cart, quantity: data.data.quantity }
+            : cart,
         ),
       );
     } catch (error) {

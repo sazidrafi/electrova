@@ -8,7 +8,7 @@ import dynamic from "next/dynamic";
 import CartItems from "./CartItems";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/app/lib/use-auth";
-import { clearAuth } from "@/app/lib/auth-storage";
+import { clearAuth, getToken, getUser } from "@/app/lib/auth-storage";
 
 const ThemeSwitch = dynamic(
   () => import("./ThemeSwitch").then((mod) => mod.ThemeSwitch),
@@ -30,12 +30,18 @@ export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
+   
+    
     const fetchCart = async () => {
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/cart`);
+        
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/cart`,
+          
+        );
         const data = await res.json();
         if (!data.success) {
-          throw new Error("Failed to fetch cart");
+          throw new Error(data.message || "Failed to fetch cart");
         }
         setCart(data.data);
       } catch (error) {
