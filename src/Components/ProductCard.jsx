@@ -6,19 +6,27 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { FaStar } from "react-icons/fa";
 import { authClient } from "@/app/lib/auth-client";
 
-
 const ProductCard = ({ item }) => {
   const router = useRouter();
-  const searchParams = useSearchParams();const { data, isPending, error, refetch } = authClient?.useSession();
+  const searchParams = useSearchParams();
+  const { data, isPending, error, refetch } = authClient?.useSession();
 
-  const { _id, title, description, ratings, currentPrice, images,discountedPrice } = item;
+  const {
+    _id,
+    title,
+    description,
+    ratings,
+    currentPrice,
+    images,
+    discountedPrice,
+  } = item;
 
   const handleClick = () => {
     const query = searchParams.toString();
 
     router.push(`/products/${_id}${query ? `?${query}` : ""}`);
   };
-  
+
   let userId;
   {
     data?.user?.id ? (userId = data?.user?.id) : "";
@@ -40,7 +48,7 @@ const ProductCard = ({ item }) => {
         }),
       },
     );
-    router.push('/checkout')
+    router.push("/checkout");
   };
 
   return (
@@ -66,7 +74,9 @@ const ProductCard = ({ item }) => {
             <CircleDollar className="w-6 h-6" />
             {currentPrice}
           </p>
-          <Button onClick={handleAddToCart} variant="outline">Buy Now</Button>
+          <Button onClick={handleAddToCart} variant="outline">
+            Buy Now
+          </Button>
         </div>
       </Card.Content>
     </Card>
