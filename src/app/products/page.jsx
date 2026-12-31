@@ -16,12 +16,7 @@ const ProductsPage = () => {
         const categoryRes = await fetch(`${url}/api/v1/categories`);
         const categoryData = await categoryRes.json();
 
-        const productRes = await fetch(`${url}/api/v1/products`, {
-          headers: {
-            Authorization: `${token}`,
-          },
-        });
-
+        const productRes = await fetch(`${url}/api/v1/products`);
         const productData = await productRes.json();
         if (!categoryData.success || !productData.success) {
           throw new Error("Failed to fetch data");

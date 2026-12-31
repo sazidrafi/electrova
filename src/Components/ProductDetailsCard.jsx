@@ -1,5 +1,4 @@
 "use client";
-import { authClient } from "@/app/lib/auth-client";
 import { useAuth } from "@/app/lib/use-auth";
 import { CircleDollar, StarFill } from "@gravity-ui/icons";
 import { Button, Chip, toast } from "@heroui/react";
@@ -48,8 +47,8 @@ const ProductDetailsCard = ({ product }) => {
     warrantyMonth,
   } = product;
   return (
-    <div className="light:bg-gray-200  mt-10 pb-10 pt-3">
-      <div className="lg:flex justify-between m-5 p-5  bg-gray-200 dark:bg-black  rounded-2xl gap-5">
+    <div className="light:bg-gray-200 mt-10 pb-10 pt-3">
+      <div className="lg:flex justify-between m-5 p-5  bg-gray-200 dark:bg-black rounded-2xl gap-5">
         <Image
           src={images[0]}
           alt="title"
@@ -118,7 +117,10 @@ const ProductDetailsCard = ({ product }) => {
               Add to cart
             </Button>
             <Link href="/checkout">
-              <Button onClick={handleAddToCart} className="bg-blue-700 text-xl md:pl-20 md:pr-20 pb-5 pt-5 xl:pl-35 xl:pr-35 xl:pb-7 xl:pt-7 hover:bg-blue-800">
+              <Button
+                onClick={handleAddToCart}
+                className="bg-blue-700 text-xl md:pl-20 md:pr-20 pb-5 pt-5 xl:pl-35 xl:pr-35 xl:pb-7 xl:pt-7 hover:bg-blue-800"
+              >
                 Buy Now
               </Button>
             </Link>

@@ -3,12 +3,13 @@ import { useEffect, useState } from "react";
 import { Link, Button, Spinner, Dropdown } from "@heroui/react";
 import logo from "../../public/images/Logo.png";
 import Image from "next/image";
-import { Magnifier, Person, ShoppingCart } from "@gravity-ui/icons";
+import { Person, ShoppingCart } from "@gravity-ui/icons";
 import dynamic from "next/dynamic";
 import CartItems from "./CartItems";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/app/lib/use-auth";
 import { clearAuth, getToken, getUser } from "@/app/lib/auth-storage";
+import { Label, SearchField } from "@heroui/react";
 
 const ThemeSwitch = dynamic(
   () => import("./ThemeSwitch").then((mod) => mod.ThemeSwitch),
@@ -16,6 +17,17 @@ const ThemeSwitch = dynamic(
 );
 
 export default function Navbar() {
+  const [query, setQuery] = useState("");
+  const handleSearch = async (value) => {
+    // Runs when the user presses Enter
+    const trimmed = value.trim();
+    if (!trimmed) return;
+
+    // Redirects to /products?q=your-search-term
+    router.push(
+      `/products/searchedProduct?value=${encodeURIComponent(trimmed)}`,
+    );
+  };
   const [cart, setCart] = useState([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
@@ -30,14 +42,19 @@ export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
-   
-    
     const fetchCart = async () => {
       try {
-        
+        const user = getUser();
+        if (!user) return;
+        const token = getToken();
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_SERVER_URL}/api/v1/cart`,
-          
+          {
+            method: "GET",
+            headers: {
+              Authorization: `${token}`,
+            },
+          },
         );
         const data = await res.json();
         if (!data.success) {
@@ -121,13 +138,29 @@ export default function Navbar() {
 
           <ul className="items-center gap-4 flex">
             <li>
-              <Link href="#">
+              {/* <Link href="#">
                 <Magnifier />
-              </Link>
+              </Link> */}
+
+              {/* search field */}
+              <SearchField
+                aria-label="Search"
+                name="search"
+                onChange={setQuery}
+                onSubmit={handleSearch}
+              >
+                {/* <Label>Searching</Label> */}
+                <SearchField.Group>
+                  <SearchField.SearchIcon />
+                  <SearchField.Input
+                    className="max-w-70"
+                    placeholder="Search..."
+                  />
+                  <SearchField.ClearButton />
+                </SearchField.Group>
+              </SearchField>
             </li>
             <li>
-              {/* <Link href={data?.user ? "/dashboard" : "/signin"}> */}
-
               <Dropdown>
                 <Button aria-label="Menu" variant="secondary">
                   {isPending ? (
